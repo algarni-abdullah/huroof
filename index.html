@@ -87,6 +87,7 @@ body.sz3 .stage{padding:2px 4px 6px}body.sz3 #board{width:100%;max-height:calc(1
 .roster span.buzzed{border:3px solid var(--gold);border-inline-start-width:5px;background:#f0bf4f2e;color:#fff;transform:scale(1.12);box-shadow:0 0 0 5px #f0bf4f44,0 0 32px #f0bf4fcc;animation:ansP .7s ease-in-out infinite alternate}
 .roster.g span.ans{transform-origin:right center}.roster.r span.ans{transform-origin:left center}
 @keyframes ansP{to{box-shadow:0 0 0 9px #f0bf4f22,0 0 44px #f0bf4f}}
+.sndon{min-height:44px;padding:6px 16px;border-radius:99px;background:#e0343f;color:#fff;font:800 15px Tajawal;box-shadow:0 8px 24px #0006;animation:beat .8s infinite alternate}
 .dock{position:fixed;z-index:9;inset:auto 16px 16px auto;display:flex;align-items:center;gap:10px}
 .hostpill{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-radius:99px;background:#1b1030e6;border:1px solid #ffffff2a;font:700 15px Tajawal;color:var(--mut);white-space:nowrap;box-shadow:0 8px 24px #0006}
 .hostpill .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);animation:beat .8s infinite alternate}
@@ -144,6 +145,31 @@ button.fab{position:static;inset:auto;display:block;min-height:52px;padding:8px 
 .chead h2{font:clamp(28px,4vw,40px)/1.1 Lalezar;margin:0;font-weight:400;color:var(--gold)}
 .chead p{margin:2px 0 0;color:var(--mut)}
 @media(max-width:700px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lvls.md{grid-template-columns:1fr}}
+</style>
+<div class="ov" id="dov" role="dialog" aria-modal="true" aria-labelledby="dtt">
+  <div class="card dcard">
+    <h2 id="dtt">القرعة</h2><p class="dsub" id="dSub"></p>
+    <div class="dteams"><div class="dt g" id="dtg">الفريق الأخضر</div><div class="dt r" id="dtr">الفريق الأحمر</div></div>
+    <p class="dwho" id="dWho"></p>
+    <div id="dPick" hidden><div class="dbtns"><button type="button" class="big bg-gold" data-dm="rand">عشوائي<small>النظام يختار السؤال</small></button><button type="button" class="big" data-dm="cat">يختار المتسابق المجال<small>دين، علوم، جغرافيا…</small></button></div></div>
+  </div>
+</div>
+<style>
+.dcard{max-width:760px;width:100%;text-align:center}
+.dcard h2{font:clamp(40px,6vw,64px)/1.1 Lalezar;color:var(--gold);margin:0}
+.dsub{color:var(--mut);font-size:18px;min-height:1.4em}
+.dteams{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+.dt{font:clamp(28px,4vw,44px) Lalezar;padding:28px 10px 20px;border-radius:24px;border:3px solid #ffffff22;background:#00000040;transition:transform .12s,background .12s,box-shadow .12s,opacity .4s}
+.dt.g.lit,.dt.g.win{background:linear-gradient(#3ad07c,var(--g2));box-shadow:0 0 40px #1fae5fcc;transform:scale(1.05)}
+.dt.r.lit,.dt.r.win{background:linear-gradient(#ff5a63,var(--r2));box-shadow:0 0 40px #e0343fcc;transform:scale(1.05)}
+.dt.win{border-color:var(--gold);transform:scale(1.12);animation:ansP .7s ease-in-out infinite alternate}
+.dt.lose{opacity:.3;transform:scale(.92)}
+.dwho{font:800 clamp(20px,2.6vw,28px) Tajawal;min-height:1.3em}.dwho b.g{color:#5df09a}.dwho b.r{color:#ff8a92}
+.dbtns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.dbtns button{min-height:96px;font:800 22px Tajawal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.dbtns small{font:500 14px Tajawal;opacity:.8}
+#modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){#modes{grid-template-columns:1fr}}
 </style>
 <div class="ov" id="cov" role="dialog" aria-modal="true" aria-labelledby="ctt">
   <div class="card" style="width:min(860px,100%)">
@@ -219,6 +245,9 @@ button.fab{position:static;inset:auto;display:block;min-height:52px;padding:8px 
 .ctl .trow,.ctl .acts{justify-content:center;margin:8px 0 0;gap:6px}
 .ctl button,.ctl .big{min-height:38px;font:700 14px Tajawal!important;padding:6px 12px;flex:0 1 auto}
 body.hosted .ctl{display:none}
+.ctl .no{display:none!important}
+#qcard.dead .ctl button:not(#bNewQ),#qcard.dead .ring{display:none!important}
+#qcard.dead #bNewQ{min-height:56px;font-size:18px!important;padding:8px 28px}
 body.pc .ctl{opacity:1}
 .who{display:none;margin:14px 0 0;padding:10px 16px;border-radius:16px;font:800 clamp(19px,2.6vw,24px) Tajawal;text-align:center}
 .who.on{display:block;animation:rise .3s}
@@ -409,7 +438,7 @@ form.card h2{font:34px Lalezar;margin:0 0 12px;font-weight:400;color:var(--gold)
   <h3>اختصارات لوحة المفاتيح</h3><p class="small">مسافة لإظهار الإجابة، 1 صح للأخضر، 2 صح للأحمر، 0 إجابة خاطئة، N سؤال آخر، Esc إغلاق.</p>
   <div class="acts"><button type="button" id="lReset">الافتراضي</button><button type="button" class="big bg-gold" id="lX">تم</button></div>
 </aside>
-<div class="dock" id="dock"><button class="fab" id="fab" type="button">القائمة</button><div class="hostpill" id="hostLine"><i class="dot"></i><span id="hostSt">بانتظار المقدم</span><b id="codeN"></b></div></div>
+<div class="dock" id="dock"><button class="fab" id="fab" type="button">القائمة</button><button type="button" class="sndon" id="sndOn" hidden>الصوت متوقف: اضغط لتشغيله</button><div class="hostpill" id="hostLine"><i class="dot"></i><span id="hostSt">بانتظار المقدم</span><b id="codeN"></b></div></div>
 <style>
 #bov{overflow-y:auto;align-items:start}
 #bov .card{width:min(900px,100%);margin:auto}
@@ -739,11 +768,15 @@ try{wins=JSON.parse(localStorage.getItem('huroof-wins'))||wins}catch(e){}
 const save=()=>{try{localStorage.setItem('huroof-cfg',JSON.stringify(cfg));localStorage.setItem('huroof-wins',JSON.stringify(wins))}catch(e){}};
 
 // ---------- الصوت ----------
+let drw=null,drT=0;
 let ac=null;
 // المتصفح يمنع الصوت حتى يلمس أحد الشاشة: نفتحه مع أول ضغطة أو زر ريموت
 function audioOn(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}}
 ['pointerdown','keydown','touchend'].forEach(k=>addEventListener(k,audioOn,{capture:true,passive:true}));
-function tone(f,d,type='sine',v=.18,t0=0){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+// تنبيه ظاهر على شاشة العرض إذا منع المتصفح الصوت
+setInterval(()=>{const b=document.getElementById('sndOn');if(!b)return;b.hidden=!(snd&&mode==='board'&&(!ac||ac.state!=='running'))},1000);
+let mst=null;const outN=()=>{if(!mst||mst.context!==ac){mst=ac.createGain();mst.gain.value=1.8;mst.connect(ac.destination)}return mst};
+function tone(f,d,type='sine',v=.18,t0=0){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(outN());o.start(t);o.stop(t+d+.05)}catch(e){}}
 const sfx={
  pick(){tone(660,.12,'triangle');tone(990,.15,'triangle',.12,.06)},
  tick(){tone(1200,.05,'square',.06)},
@@ -790,7 +823,7 @@ function ui(){
  $('ng').textContent=cfg.g;$('nr').textContent=cfg.r;$('sg').textContent=wins.g;$('sr').textContent=wins.r;
  $('aGn').textContent=cfg.g;$('aRn').textContent=cfg.r;
  $('tg').classList.toggle('turn',turn==='g');$('tr').classList.toggle('turn',turn==='r');
- $('hint').textContent=`المستوى: ${LV[cfg.lv].n}  |  ${cfg.mode==='cat'?'اختيار المجال':'أسئلة عشوائية'}  |  `+(over?'انتهت الجولة، ابدأ جولة جديدة':turn?`الدور على ${cfg[turn]} لاختيار الحرف التالي`:'اضغط على أي حرف لعرض سؤاله');
+ $('hint').textContent=`المستوى: ${LV[cfg.lv].n}  |  ${drw?'القرعة':cfg.mode==='cat'?'اختيار المجال':'أسئلة عشوائية'}  |  `+(over?'انتهت الجولة، ابدأ جولة جديدة':turn?`الدور على ${cfg[turn]} لاختيار الحرف التالي`:'اضغط على أي حرف لعرض سؤاله');
 }
 
 // ---------- السؤال والمؤقت (شاشة العرض هي المرجع) ----------
@@ -819,7 +852,7 @@ function newQ(){if(cur<0||over)return;const L=lets[cur],all=LV[cfg.lv].q[L]||[],
  ans='';ansN='';ansId='';passT='';dead=false;lock={g:false,r:false};qid++;curCat='';
  if(pool.length)setQ(pool[Math.random()*pool.length|0],all.length);else nextQ();
  qRnd=true;$('qrnd').hidden=false;fxMsg('سؤال عشوائي من المقدم',true);whoUI();sfx.reveal();startTimer()}
-function openQ(i){if(over||!(i>=0&&i<N*N))return;cur=i;document.querySelectorAll('#board .cell.sel').forEach(e=>e.classList.remove('sel'));cellEl(i)?.classList.add('sel');
+function openQ(i){if(drw||over||!(i>=0&&i<N*N))return;cur=i;document.querySelectorAll('#board .cell.sel').forEach(e=>e.classList.remove('sel'));cellEl(i)?.classList.add('sel');
  qid++;$('qlet').textContent=lets[i];$('aClr').hidden=!own[i];ans=null;ansN='';ansId='';passT='';dead=false;qRnd=false;qShow=false;$('qrnd').hidden=true;lock={g:false,r:false};whoUI();curCat='';
  if(cfg.mode==='cat'){const c=counts(lets[i]);if(Object.keys(c).length){picking=true;stopTimer();
   $('clet').textContent=lets[i];$('cgrid').innerHTML=CATS.map((k,j)=>{const n=c[k.id]||0;
@@ -849,8 +882,11 @@ function whoUI(){const w=$('qwho'),k=ans||passT;const pc=cfg.ctl==='pc';let cls=
  w.className='who '+cls;w.textContent=tx;$('qbar').className='qbar'+(k?' '+k:'');
  $('qcard').classList.toggle('ag',k==='g');$('qcard').classList.toggle('ar',k==='r');
  $('qlock').textContent=dead?'':[lock.g&&`زر ${cfg.g} معطّل`,lock.r&&`زر ${cfg.r} معطّل`].filter(Boolean).join('  |  ');
- $('bNewQ').hidden=!dead;$('aW').hidden=dead;plMark()}
-function assign(t){if(cur<0)return;hist.push([cur,own[cur],turn]);own[cur]=t;const i=cur;closeQ(true);paint(i);
+ $('bNewQ').hidden=!dead;$('aW').hidden=dead;$('aG').classList.toggle('no',!canWin('g'));$('aR').classList.toggle('no',!canWin('r'));$('qcard').classList.toggle('dead',dead);plMark()}
+// لا يُعطى الحرف لفريق إلا إذا كان هو من يجيب (وفي وضع الكمبيوتر: ليس بعد انتهاء الوقت، وفي فترة الـ١٠ ثوانٍ للفريق الآخر فقط)
+function canWin(t){if(cur<0||picking||dead||(t!=='g'&&t!=='r'))return false;
+ if(cfg.ctl==='pc')return(!passT||passT===t)&&(!ans||ans===t);return ans===t}
+function assign(t){if(cur<0)return;if(t&&!canWin(t))return;hist.push([cur,own[cur],turn]);own[cur]=t;const i=cur;closeQ(true);paint(i);
  if(t){turn=t;sfx.cap(t);const e=cellEl(i).getBoundingClientRect();burst(e.left+e.width/2,e.top+e.height/2,t==='g'?'#3ad07c':'#ff5a63',40)}
  ui();if(t)check(t);sync()}
 function undo(){if(over||!hist.length)return;const[i,o,t]=hist.pop();own[i]=o;turn=t;paint(i);ui();tone(330,.15,'triangle');sync()}
@@ -888,14 +924,15 @@ const gref=c=>fb()?db.ref('games/'+c):null;
 const base=()=>location.href.split('#')[0];
 const enc=o=>o.map(x=>x||'-').join('');
 const dec=s=>typeof s==='string'?s.split('').map(c=>c==='g'||c==='r'?c:null):[];
-const snap=()=>({snd,lk:{sz:look.sz,fs:look.fs,ff:look.ff,sq:look.sq||'auto'},tt:tTot,lv:cfg.lv,g:cfg.g,r:cfg.r,w:cfg.w,lets,own:enc(own),wins,turn:turn||'',over,cur,qid,q:qi?qi[0]:'',a:qi?qi[1]:'',has:!!qi,rev,alt,ans:ans||'',an:ansN,aid:ansId,pass:passT,dead,rnd:qRnd,qs:!!qi&&qVisible(),lock,pick:picking,pc:picking&&cur>=0?counts(lets[cur]):{},cat:qi&&qi[2]||'',src:qi&&qi[3]||'',tl:Math.round(tLeft*10)/10,run:!!tId,path:winPath.length?winPath:[-1],t:Date.now()});
+const snap=()=>({snd,lk:{sz:look.sz,fs:look.fs,ff:look.ff,sq:look.sq||'auto'},tt:tTot,lv:cfg.lv,g:cfg.g,r:cfg.r,w:cfg.w,lets,own:enc(own),wins,turn:turn||'',over,cur,qid,q:qi?qi[0]:'',a:qi?qi[1]:'',has:!!qi,rev,alt,ans:ans||'',an:ansN,aid:ansId,pass:passT,dead,rnd:qRnd,qs:!!qi&&qVisible(),lock,pick:picking,dr:drw||null,pc:picking&&cur>=0?counts(lets[cur]):{},cat:qi&&qi[2]||'',src:qi&&qi[3]||'',tl:Math.round(tLeft*10)/10,run:!!tId,path:winPath.length?winPath:[-1],t:Date.now()});
 function sync(){if(G&&mode==='board')G.child('state').set(snap()).catch(()=>{})}
 function doCmd(d){const a=d.a;
  if(a==='open')openQ(+d.i);else if(a==='correct'&&(d.t==='g'||d.t==='r'))assign(d.t);
  else if(a==='wrong')wrong();else if(a==='reveal')reveal();else if(a==='next'&&cur>=0){nextQ();startTimer()}
  else if(a==='time'&&cur>=0)retime();else if(a==='close')closeQ();else if(a==='clear')assign(null);
  else if(a==='new')newRound();else if(a==='undo')undo();else if(a==='buzz')buzz(d.t);else if(a==='newq')newQ();else if(a==='showq'&&cur>=0){qShow=true;qVis();sfx.reveal();sync()}else if(a==='cat'&&picking)showQ(CATS.some(k=>k.id===d.c)?d.c:'')
- else if(a==='match'){wins={g:0,r:0};save();over=false;newRound()}
+ else if(a==='match'){wins={g:0,r:0};save();over=false;newRound();if(cfg.draw)drawStart()}
+ else if(a==='dmode')drawChoose(d.m)
  else if(a==='snd'){snd=!snd;$('bSnd').textContent='الصوت: '+(snd?'يعمل':'متوقف');sync()}
  else if(a==='join')showJoin('play');
  else if(a==='look'){const o=d.o||{};if([1,2,3].includes(+o.sz))look.sz=+o.sz;if(FSZ.some(z=>z.v===+o.fs))look.fs=+o.fs;if(FONTS.some(f=>f.f===o.ff))look.ff=o.ff;if(SQ.some(z=>z.k===o.sq))look.sq=o.sq;
@@ -904,6 +941,21 @@ let hostOn=false,hostId='',plAll={};
 function boardUnlink(){if(G)['cmd','buzz','players','host'].forEach(k=>G.child(k).off());G=null}
 function pcMode(){boardUnlink();hostOn=false;hostId='';plAll={};plDraw();document.body.classList.add('pc');$('bJoinP').hidden=true;$('bUnhost').hidden=true;hostUI();sync()}
 let begun=false;
+// ---------- القرعة: تختار فريقاً، والفريق الفائز يحدد طريقة اختيار السؤال ----------
+function drawStart(){if(drw)return;clearTimeout(drT);const w=Math.random()<.5?'g':'r';drw={t:'',st:'spin'};
+ $('dPick').hidden=true;$('dSub').textContent='من يحدد طريقة اختيار السؤال؟';['g','r'].forEach(t=>$('dt'+t).className='dt '+t);
+ $('dov').classList.add('on');sync();
+ const steps=[];let d=70;for(let k=0;k<19;k++){steps.push(d);d*=1.12}
+ let k=0,on=Math.random()<.5?'g':'r';if((steps.length%2===0)===(on===w))on=on==='g'?'r':'g';
+ const tick=()=>{['g','r'].forEach(t=>$('dt'+t).classList.toggle('lit',t===on));tone(on==='g'?660:520,.06,'square',.08);
+  if(k<steps.length-1){drT=setTimeout(()=>{on=on==='g'?'r':'g';k++;tick()},steps[k])}else drawLand(on)};
+ drT=setTimeout(tick,500)}
+function drawLand(t){drw={t,st:'pick'};$('dt'+t).classList.add('win');$('dt'+(t==='g'?'r':'g')).classList.add('lose');
+ sfx.cap(t);const e=$('dt'+t).getBoundingClientRect();burst(e.left+e.width/2,e.top+e.height/2,t==='g'?'#3ad07c':'#ff5a63',60);
+ $('dSub').textContent='';$('dWho').innerHTML=`<b class="${t}">${esc(cfg[t])}</b> يختار طريقة اختيار السؤال`;
+ setTimeout(()=>{if(!drw)return;$('dPick').hidden=false;const f=document.querySelector('#dPick button');if(f)f.focus()},700);sync()}
+function drawChoose(m){if(!drw||drw.st!=='pick'||(m!=='rand'&&m!=='cat'))return;cfg.mode=m;save();drw=null;$('dov').classList.remove('on');sfx.reveal();
+ fxMsg(m==='cat'?'يختار المتسابق المجال':'أسئلة عشوائية');ui();sync()}
 function boardLink(){
  boardUnlink();document.body.classList.remove('pc');begun=false;hostOn=false;hostId='';plAll={};plDraw();
  $('codeN').textContent=code;$('bJoinP').hidden=false;
@@ -1052,7 +1104,8 @@ function hostDraw(){
  $('hsg').textContent=+s.wins?.g||0;$('hsr').textContent=+s.wins?.r||0;
  boardSVG($('hboard'),s.lets,s.own,{sel:+s.cur,path:s.path.map(Number)});
  const q=$('hq');let h='';q.className='hq'+(s.ans==='g'?' ag':s.ans==='r'?' ar':'');
- if(s.over){const wt=s.path?.length&&s.own?.[s.path[0]];h=`<div class="hwin">${esc(nm(wt)||'')} يفوز بالجولة</div><div class="hgrid"><button class="big bg-gold full" data-c="new">الجولة التالية</button></div>`}
+ if(s.dr){const t=s.dr.t;h=s.dr.st==='pick'?`<div class="hwin"><b style="color:${t==='g'?'#5df09a':'#ff8a92'}">${esc(nm(t))}</b> فاز بالقرعة</div><p class="hempty" style="padding:6px">اسأل الفريق: كيف تريدون اختيار السؤال؟</p><div class="hgrid"><button class="big bg-gold" data-c="dmode" data-m="rand">عشوائي</button><button class="big" data-c="dmode" data-m="cat">يختار المتسابق المجال</button></div>`:'<div class="hempty">القرعة جارية على الشاشة…</div>'}
+ else if(s.over){const wt=s.path?.length&&s.own?.[s.path[0]];h=`<div class="hwin">${esc(nm(wt)||'')} يفوز بالجولة</div><div class="hgrid"><button class="big bg-gold full" data-c="new">الجولة التالية</button></div>`}
  else if(+s.cur>=0&&s.pick){const pc=s.pc||{};
   h=`<div class="qtop"><div class="qlet">${esc(s.lets[+s.cur])}</div><div class="qtxt">اختر المجال الذي يطلبه الفريق</div></div>
   <div class="cgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">${CATS.map(k=>{const n=+pc[k.id]||0;return `<button class="cat" data-c="cat" data-k="${k.id}" style="--cc:${k.c};min-height:100px" ${n?'':'disabled'}><span class="ci">${svg(k.id)}</span><b>${k.n}</b><small>${n?qn(n):'لا توجد أسئلة'}</small></button>`}).join('')}</div>
@@ -1064,22 +1117,19 @@ function hostDraw(){
   ${!s.dead&&(s.lock?.g||s.lock?.r)?`<div class="locks">${[s.lock.g&&'زر '+esc(nm('g'))+' معطّل',s.lock.r&&'زر '+esc(nm('r'))+' معطّل'].filter(Boolean).join('  |  ')}</div>`:''}
   <div class="trow" style="margin:12px 0 0"><span class="htime" id="htm"></span><span class="hst">ثانية</span></div>
   ${s.ans==='g'||s.ans==='r'?`<div class="hgrid"><button class="big bg-gold hok" data-c="correct" data-t="${s.ans}">صح</button><button class="big bg-wr hok" data-c="wrong">خطأ</button></div>`:`<div class="hgrid">
-   ${s.dead?'<button class="big bg-gold full" data-c="newq">سؤال جديد عشوائي</button>':''}
-   ${s.has&&!s.qs&&!s.dead?'<button class="bg-gold full" data-c="showq">أظهر السؤال على الشاشة</button>':''}
-   <button class="big bg-g" data-c="correct" data-t="g" style="opacity:${s.ans==='r'?.4:1}">صح: ${esc(nm('g'))}</button>
-   <button class="big bg-r" data-c="correct" data-t="r" style="opacity:${s.ans==='g'?.4:1}">صح: ${esc(nm('r'))}</button>
-   ${s.dead||s.pass?'':'<button class="big bg-wr full" data-c="wrong">إجابة خاطئة</button>'}
+   ${s.dead?'<button class="big bg-gold full" data-c="newq">سؤال جديد عشوائي</button>':`
+   ${s.has&&!s.qs?'<button class="bg-gold full" data-c="showq">أظهر السؤال على الشاشة</button>':''}
    ${s.alt?'<button data-c="next">سؤال آخر</button>':''}
    <button data-c="time">إعادة المؤقت</button>
    ${s.own?.[+s.cur]?'<button data-c="clear">تفريغ الخلية</button>':''}
-   <button data-c="close">إغلاق بدون تلوين</button>
+   <button data-c="close">إغلاق بدون تلوين</button>`}
   </div>`}`}
  else h=`<div class="hempty">${s.turn?`الدور على <b>${esc(nm(s.turn))}</b>. `:''}اضغط على الحرف الذي يختاره المتسابق من اللوحة أعلاه</div>`;
  q.innerHTML=h;hostTime();
 }
 $('hq').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
- if(c==='correct'||c==='buzz')cmd(c,{t:b.dataset.t});else if(c==='cat')cmd('cat',{c:b.dataset.k});else cmd(c)});
-$('hboard').addEventListener('click',e=>{const g=e.target.closest('.cell');if(g&&H&&!H.over)cmd('open',{i:+g.dataset.i})});
+ if(c==='correct'||c==='buzz')cmd(c,{t:b.dataset.t});else if(c==='dmode')cmd('dmode',{m:b.dataset.m});else if(c==='cat')cmd('cat',{c:b.dataset.k});else cmd(c)});
+$('hboard').addEventListener('click',e=>{const g=e.target.closest('.cell');if(g&&H&&!H.over&&!H.dr)cmd('open',{i:+g.dataset.i})});
 
 
 
@@ -1131,10 +1181,12 @@ $('look').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)ret
  if(b.dataset.sz)look.sz=+b.dataset.sz;if(b.dataset.fs)look.fs=+b.dataset.fs;if(b.dataset.ff)look.ff=b.dataset.ff;if(b.dataset.sq){look.sq=b.dataset.sq;if(cur>=0){qVis();sync()}}applyLook();lookDraw();tone(700,.06,'triangle',.1)});
 $('bLook').onclick=()=>{loadFonts(FONTS);lookDraw();$('look').classList.add('on');document.body.classList.remove('tools-on')};
 $('lX').onclick=()=>$('look').classList.remove('on');$('lReset').onclick=()=>{look={...LDEF};applyLook();lookDraw()};
+$('dPick').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(b)drawChoose(b.dataset.dm)});
+$('sndOn').onclick=()=>{audioOn();setTimeout(()=>sfx.reveal(),80)};
 $('fab').onclick=()=>{const on=document.body.classList.toggle('tools-on');$('fab').textContent=on?'إغلاق القائمة':'القائمة';if(on)setTimeout(()=>{const f=document.querySelector('div.tools button:not([hidden])');if(f)f.focus()},50)};
 document.querySelector('div.tools').addEventListener('click',e=>{if(e.target.closest('button')){document.body.classList.remove('tools-on');$('fab').textContent='القائمة'}});
 applyLook();try{document.fonts.ready.then(()=>centerLetters())}catch(e){}
-$('bNewQ').onclick=newQ;$('bNew').onclick=newRound;$('bJoinP').onclick=()=>showJoin('play');$('jBack').onclick=$('jBack2').onclick=()=>{boardUnlink();home()};$('bUnhost').onclick=()=>{if(G)G.child('host').remove()};$('jX').onclick=()=>{if($('jX').disabled)return;begun=true;$('jov').classList.remove('on');sfx.reveal()};$('bBank').onclick=bankOpen;$('bQs').onclick=bankOpen;$('bUndo').onclick=undo;
+$('bNewQ').onclick=newQ;$('bNew').onclick=newRound;$('bJoinP').onclick=()=>showJoin('play');$('jBack').onclick=$('jBack2').onclick=()=>{boardUnlink();home()};$('bUnhost').onclick=()=>{if(G)G.child('host').remove()};$('jX').onclick=()=>{if($('jX').disabled)return;const first=!begun;begun=true;$('jov').classList.remove('on');sfx.reveal();if(first&&cfg.draw)setTimeout(drawStart,400)};$('bBank').onclick=bankOpen;$('bQs').onclick=bankOpen;$('bUndo').onclick=undo;
 $('bSnd').onclick=()=>{snd=!snd;$('bSnd').textContent='الصوت: '+(snd?'يعمل':'متوقف')};
 $('bFs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 $('wNext').onclick=newRound;$('wSee').onclick=()=>$('wov').classList.remove('on');
@@ -1238,7 +1290,7 @@ let pick=-1,pmode='',pctl='';
 function goCheck(){const miss=[pick<0&&'المستوى',!pctl&&'طريقة اللعب',!pmode&&'طريقة اختيار السؤال'].filter(Boolean);
  $('bGo').disabled=miss.length>0;$('goNeed').textContent=miss.length?'اختر: '+miss.join('، '):'';
  document.querySelectorAll('#sf h3').forEach(h=>{const n=h.nextElementSibling;h.classList.toggle('miss',!!n&&((n.id==='lvls'&&pick<0)||(n.id==='ctls'&&!pctl)||(n.id==='modes'&&!pmode)))})}
-const MODES=[{k:'rand',n:'عشوائي',d:'يختار المتسابق الحرف، ويختار النظام السؤال',ic:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/>'},
+const MODES=[{k:'draw',n:'قرعة بين الفريقين',d:'القرعة تختار فريقاً، وهو يحدد طريقة اختيار السؤال',ic:'<circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/>'},{k:'rand',n:'عشوائي',d:'يختار المتسابق الحرف، ويختار النظام السؤال',ic:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/>'},
  {k:'cat',n:'يختار المتسابق المجال',d:'بعد الحرف يختار الفريق المجال: دين، علوم، جغرافيا…',ic:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>'}];
 function mdDraw(){$('modes').innerHTML=MODES.map(m=>`<button type="button" class="lv" role="radio" aria-checked="${m.k===pmode}" data-m="${m.k}"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${m.ic}</svg></span><span><b>${m.n}</b><br><small>${m.d}</small></span></button>`).join('')}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;pmode=b.dataset.m;mdDraw();goCheck();sfx.pick()});
@@ -1255,11 +1307,11 @@ $('iC').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ho
 function home(){closeQ(true);$('wov').classList.remove('on');$('jov').classList.remove('on');pick=-1;pmode='';pctl='';lvDraw();mdDraw();ctlDraw();goCheck();
  $('iT').value=cfg.t;$('iW').value=cfg.w;$('sov').classList.add('on')}
 $('bSet').onclick=home;
-$('sf').addEventListener('submit',e=>{e.preventDefault();if(pick<0||!pmode||!pctl){goCheck();return}cfg.lv=pick;cfg.mode=pmode;cfg.ctl=pctl;cfg.g='الفريق الأخضر';cfg.r='الفريق الأحمر';
+$('sf').addEventListener('submit',e=>{e.preventDefault();if(pick<0||!pmode||!pctl){goCheck();return}cfg.lv=pick;cfg.draw=pmode==='draw';cfg.mode=pmode==='draw'?'rand':pmode;cfg.ctl=pctl;cfg.g='الفريق الأخضر';cfg.r='الفريق الأحمر';
  cfg.t=Math.min(120,Math.max(5,+$('iT').value||LV[pick].t));cfg.w=Math.min(9,Math.max(1,+$('iW').value||2));
- wins={g:0,r:0};used={};over=false;save();$('sov').classList.remove('on');newCode();newRound();if(cfg.ctl==='pc')pcMode();else boardLink()});
+ wins={g:0,r:0};used={};over=false;save();$('sov').classList.remove('on');newCode();newRound();if(cfg.ctl==='pc'){pcMode();if(cfg.draw)drawStart()}else boardLink()});
 // التحكم بريموت التلفزيون: الأسهم تنتقل بين الأزرار، والمؤشر عند الحافة يمرر النافذة
-function navRoot(){for(const q of['#bov.on','#kov.on','#look.on','#cov.on','#qov.on','#wov.on','#jov.on','#sov.on'])
+function navRoot(){for(const q of['#bov.on','#kov.on','#look.on','#cov.on','#qov.on','#wov.on','#dov.on','#jov.on','#sov.on'])
  {const e=document.querySelector(q);if(e)return e}if(document.body.classList.contains('tools-on'))return document.querySelector('div.tools');return document.body}
 function spatial(dir){const root=navRoot(),items=[...root.querySelectorAll('button:not([disabled]),input,a[href],[tabindex="0"]')].filter(e=>{if(e.closest('[hidden]'))return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0});
  if(!items.length)return false;const a=document.activeElement;
